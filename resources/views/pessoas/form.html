@@ -23,6 +23,9 @@
             {% endfor %}
         </select>
     </label>
+    <label>Ou crie um grupo novo <small>(ex.: Casa da Marta; vale no lugar da lista acima)</small>
+        <input name="novo_grupo" maxlength="80" autocomplete="off" value="{{ old('novo_grupo', '') }}">
+    </label>
     <label>Ideias de presente <small>(uma por linha; pode colar o link da loja)</small>
         <textarea name="presentes" rows="5">{{ old('presentes', (pessoa.presentes or '') if pessoa else '') }}</textarea>
     </label>

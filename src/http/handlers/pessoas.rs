@@ -17,6 +17,9 @@ pub struct DadosPessoa {
     #[validate(max_length(3000))]
     presentes: Option<String>,
     grupo_id: Option<i64>,
+    /// Nome digitado para criar um grupo na hora. Tem prioridade sobre a lista.
+    #[validate(max_length(80))]
+    novo_grupo: Option<String>,
     #[validate(image, max_kilobytes(15000))]
     foto: Option<UploadedFile>,
 }
@@ -60,7 +63,7 @@ async fn formulario(pessoa: Option<Pessoa>) -> laravel::Result<View> {
 
 pub async fn store(Valid(form): Valid<DadosPessoa>) -> laravel::Result<Redirect> {
     let foto = nova_foto(form.foto.as_ref()).await?;
-    let grupo_id = grupo_existente(form.grupo_id).await?;
+    let grupo_id = grupo_escolhido(form.grupo_id, form.novo_grupo.as_deref()).await?;
 
     create!(Pessoa {
         nome: form.nome,
@@ -82,7 +85,7 @@ pub async fn update(mut pessoa: Pessoa, Valid(form): Valid<DadosPessoa>) -> lara
         }
         None => pessoa.foto.clone(),
     };
-    let grupo_id = grupo_existente(form.grupo_id).await?;
+    let grupo_id = grupo_escolhido(form.grupo_id, form.novo_grupo.as_deref()).await?;
 
     update!(pessoa {
         nome: form.nome,
@@ -129,7 +132,21 @@ async fn nova_foto(arquivo: Option<&UploadedFile>) -> laravel::Result<Option<Str
     Ok(Some(caminho))
 }
 
-async fn grupo_existente(id: Option<i64>) -> laravel::Result<Option<i64>> {
+async fn grupo_escolhido(id: Option<i64>, novo: Option<&str>) -> laravel::Result<Option<i64>> {
+    if let Some(nome) = novo.map(str::trim).filter(|nome| !nome.is_empty()) {
+        let procurado = nome.to_lowercase();
+        // A twin group would let relatives draw each other...
+        if let Some(grupo) = Grupo::all()
+            .await?
+            .into_iter()
+            .find(|g| g.nome.trim().to_lowercase() == procurado)
+        {
+            return Ok(Some(grupo.id));
+        }
+
+        return Ok(Some(create!(Grupo { nome: nome }).await?.id));
+    }
+
     match id {
         Some(id) => Ok(Grupo::find(id).await?.map(|g| g.id)),
         None => Ok(None),

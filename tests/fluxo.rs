@@ -231,3 +231,22 @@ async fn grupo_grande_demais_bloqueia_o_sorteio(app: Application) -> laravel::Re
 
     Ok(())
 }
+
+#[laravel::test]
+async fn grupo_pode_ser_criado_no_cadastro_da_pessoa(app: Application) -> laravel::Result<()> {
+    for (nome, grupo) in [("Ana", "Casa da Marta"), ("Beto", "casa da marta ")] {
+        app.post("/pessoas")
+            .with_session(logado())
+            .form([("nome", nome), ("grupo_id", ""), ("novo_grupo", grupo)])
+            .await
+            .assert_redirect_to("/pessoas");
+    }
+
+    // The same name typed again joins the existing group instead of creating a twin...
+    let grupos = Grupo::all().await?;
+    assert_eq!(grupos.len(), 1);
+    assert_eq!(grupos[0].nome, "Casa da Marta");
+    assert!(Pessoa::all().await?.iter().all(|p| p.grupo_id == Some(grupos[0].id)));
+
+    Ok(())
+}
