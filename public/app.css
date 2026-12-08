@@ -41,6 +41,7 @@ summary { cursor: pointer; font-weight: 600; min-height: 32px; }
 .retrato { flex: none; width: 56px; height: 56px; border-radius: 50%; object-fit: cover; border: 3px solid var(--dourado); background: var(--verde); color: #fff; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; }
 .retrato.grande { display: flex; width: 120px; height: 120px; margin: 0 auto 16px; }
 .retrato.enorme { width: 220px; height: 220px; font-size: 4rem; border-width: 6px; }
+.previa { display: block; max-width: 100%; max-height: 220px; margin: 10px auto 0; border-radius: 12px; border: 3px solid var(--dourado); }
 .nome { font-size: 2rem; margin: .75rem 0; overflow-wrap: anywhere; }
 .presentes { text-align: left; padding-left: 1.2rem; overflow-wrap: anywhere; }
 .presentes li { margin: 8px 0; }

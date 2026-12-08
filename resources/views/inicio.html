@@ -29,6 +29,7 @@
         <summary>🖼️ Trocar a foto da família</summary>
         <form method="POST" action="/foto-familia" enctype="multipart/form-data">
             {{ csrf_field() }}
+            <small>Escolha o arquivo ou cole um print com Ctrl+V.</small>
             <input type="file" name="foto" accept="image/*" required>
             <button class="botao">Enviar foto</button>
         </form>

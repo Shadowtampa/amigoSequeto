@@ -15,6 +15,40 @@ document.addEventListener("submit", (e) => {
     if (pergunta && !window.confirm(pergunta)) e.preventDefault();
 });
 
+// Photo fields accept a pasted image (Ctrl+V), such as a screenshot never saved to disk.
+const campoFoto = document.querySelector('input[type=file][name="foto"]');
+if (campoFoto) {
+    const previa = document.createElement("img");
+    previa.className = "previa";
+    previa.alt = "Prévia da foto";
+    previa.hidden = true;
+    campoFoto.after(previa);
+
+    const mostrarPrevia = () => {
+        const arquivo = campoFoto.files[0];
+        URL.revokeObjectURL(previa.src);
+        previa.hidden = !arquivo;
+        if (arquivo) previa.src = URL.createObjectURL(arquivo);
+    };
+    campoFoto.addEventListener("change", mostrarPrevia);
+
+    document.addEventListener("paste", (e) => {
+        const dados = e.clipboardData;
+        const imagem = [...dados.files].find((f) => f.type.startsWith("image/"));
+        // Text pasted into a text field keeps its normal behaviour.
+        const escrevendo = e.target.matches?.("textarea, input:not([type=file])");
+        if (!imagem || (escrevendo && dados.types.includes("text/plain"))) return;
+
+        e.preventDefault();
+        const lista = new DataTransfer();
+        lista.items.add(imagem);
+        campoFoto.files = lista.files;
+        const gaveta = campoFoto.closest("details");
+        if (gaveta) gaveta.open = true;
+        mostrarPrevia();
+    });
+}
+
 // Participant page: the animation plays only on the first reveal on this device.
 const caixa = document.getElementById("caixa");
 if (caixa) {

@@ -9,7 +9,7 @@
     <label>Nome
         <input name="nome" maxlength="80" required value="{{ old('nome', pessoa.nome if pessoa else '') }}">
     </label>
-    <label>Foto
+    <label>Foto <small>(escolha o arquivo ou cole um print com Ctrl+V)</small>
         <input type="file" name="foto" accept="image/*">
     </label>
     <label>WhatsApp <small>(opcional, com DDD)</small>
