@@ -1,0 +1,21 @@
+# Segredos: nunca commitar
+.env
+.env.*
+!.env.example
+
+# Rust
+/target/
+
+# Node (assets)
+node_modules/
+
+# Dados locais
+/storage/
+*.sqlite
+*.db
+
+# Editor / SO
+.DS_Store
+.idea/
+.vscode/
+.worktrees/
