@@ -250,3 +250,26 @@ async fn grupo_pode_ser_criado_no_cadastro_da_pessoa(app: Application) -> larave
 
     Ok(())
 }
+
+#[laravel::test]
+async fn a_lista_de_pessoas_pode_ser_compartilhada(app: Application) -> laravel::Result<()> {
+    let grupo = create!(Grupo { nome: "Irmãos" }).await?;
+    create!(Pessoa {
+        nome: "Ana",
+        whatsapp: "48999991234",
+        presentes: "Chinelo",
+        grupo_id: grupo.id
+    })
+    .await?;
+
+    app.get("/pessoas")
+        .with_session(logado())
+        .await
+        .assert_ok()
+        .assert_see("wa.me/?text=")
+        .assert_see(grupo.emoji())
+        .assert_dont_see("Chinelo")
+        .assert_dont_see("💞");
+
+    Ok(())
+}

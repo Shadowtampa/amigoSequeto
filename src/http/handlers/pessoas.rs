@@ -4,6 +4,7 @@ use laravel::prelude::*;
 use laravel::validation::invalid;
 use laravel::view::View;
 
+use crate::http::handlers::eventos::codificar;
 use crate::imagem::{self, Formato};
 use crate::models::{Evento, Grupo, Participacao, Pessoa};
 
@@ -26,24 +27,47 @@ pub struct DadosPessoa {
 
 pub async fn index() -> laravel::Result<View> {
     let grupos = Grupo::all().await?;
-    let pessoas: Vec<_> = Pessoa::query()
-        .order_by(Pessoa::nome.asc())
-        .get()
-        .await?
+    let cadastradas = Pessoa::query().order_by(Pessoa::nome.asc()).get().await?;
+    let compartilhar = (!cadastradas.is_empty()).then(|| {
+        format!(
+            "https://wa.me/?text={}",
+            codificar(&lista_para_compartilhar(&cadastradas, &grupos))
+        )
+    });
+
+    let pessoas: Vec<_> = cadastradas
         .iter()
         .map(|p| {
-            let grupo = grupos
-                .iter()
-                .find(|g| Some(g.id) == p.grupo_id)
-                .map(|g| g.nome.as_str());
+            let grupo = grupo_de(p, &grupos);
             serde_json::json!({
                 "id": p.id, "nome": p.nome, "foto": p.foto_url(), "iniciais": p.iniciais(),
-                "grupo": grupo, "whatsapp": p.whatsapp,
+                "grupo": grupo.map(|g| g.nome.as_str()), "emoji": grupo.map(Grupo::emoji), "whatsapp": p.whatsapp,
             })
         })
         .collect();
 
-    Ok(view("pessoas.index", data! { pessoas }))
+    Ok(view("pessoas.index", data! { pessoas, compartilhar }))
+}
+
+fn grupo_de<'a>(pessoa: &Pessoa, grupos: &'a [Grupo]) -> Option<&'a Grupo> {
+    grupos.iter().find(|g| Some(g.id) == pessoa.grupo_id)
+}
+
+/// Só nomes e emojis, com cada grupo junto. Telefone e presentes não saem daqui.
+fn lista_para_compartilhar(pessoas: &[Pessoa], grupos: &[Grupo]) -> String {
+    let mut ordenadas: Vec<&Pessoa> = pessoas.iter().collect();
+    ordenadas.sort_by_key(|p| grupo_de(p, grupos).map_or((true, String::new()), |g| (false, g.nome.to_lowercase())));
+
+    let nomes: Vec<String> = ordenadas
+        .iter()
+        .map(|p| format!("{} {}", grupo_de(p, grupos).map_or("🎁", Grupo::emoji), p.nome))
+        .collect();
+
+    format!(
+        "🎄 *Amigo Sequeto* 🎄\n\nQuem já está participando ({}):\n\n{}\n\nFaltou alguém? Me avisa! 🙋",
+        nomes.len(),
+        nomes.join("\n")
+    )
 }
 
 pub async fn create() -> laravel::Result<View> {

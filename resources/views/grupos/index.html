@@ -12,7 +12,7 @@
 </form>
 {% for g in grupos %}
     <div class="cartao linha">
-        <span class="cresce"><strong>{{ g.nome }}</strong><small>{{ g.membros or "Ninguém ainda: escolha o grupo no cadastro da pessoa." }}</small></span>
+        <span class="cresce"><strong>{{ g.emoji }} {{ g.nome }}</strong><small>{{ g.membros or "Ninguém ainda: escolha o grupo no cadastro da pessoa." }}</small></span>
         <form method="POST" action="/grupos/{{ g.id }}" data-confirma="Excluir o grupo? As pessoas continuam cadastradas.">
             {{ csrf_field() }}
             <input type="hidden" name="_method" value="DELETE">

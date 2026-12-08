@@ -3,11 +3,12 @@
 <a class="voltar" href="/">← Início</a>
 <h1>Pessoas</h1>
 <a class="botao" href="/pessoas/nova">➕ Nova pessoa</a>
+{% if compartilhar %}<a class="botao zap" href="{{ compartilhar }}" target="_blank" rel="noopener noreferrer">Compartilhar lista no WhatsApp</a>{% endif %}
 {% for p in pessoas %}
     <a class="cartao linha" href="/pessoas/{{ p.id }}">
         {% if p.foto %}<img class="retrato" src="{{ p.foto }}" alt="">{% else %}<span class="retrato">{{ p.iniciais }}</span>{% endif %}
         <span class="cresce"><strong>{{ p.nome }}</strong>
-            <small>{% if p.grupo %}💞 {{ p.grupo }}{% endif %}{% if p.whatsapp %} 📱 {{ p.whatsapp }}{% endif %}</small></span>
+            <small>{% if p.grupo %}{{ p.emoji }} {{ p.grupo }}{% endif %}{% if p.whatsapp %} 📱 {{ p.whatsapp }}{% endif %}</small></span>
         <span aria-hidden="true">›</span>
     </a>
 {% else %}

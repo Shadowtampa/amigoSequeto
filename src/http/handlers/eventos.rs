@@ -167,7 +167,7 @@ fn convite(pessoa: &Pessoa, evento: &Evento, link: &str) -> String {
     )
 }
 
-fn codificar(texto: &str) -> String {
+pub(crate) fn codificar(texto: &str) -> String {
     texto
         .bytes()
         .map(|b| match b {

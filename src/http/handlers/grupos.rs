@@ -24,7 +24,7 @@ pub async fn index() -> laravel::Result<View> {
                 .filter(|p| p.grupo_id == Some(g.id))
                 .map(|p| p.nome.as_str())
                 .collect();
-            serde_json::json!({ "id": g.id, "nome": g.nome, "membros": membros.join(", ") })
+            serde_json::json!({ "id": g.id, "emoji": g.emoji(), "nome": g.nome, "membros": membros.join(", ") })
         })
         .collect();
 
