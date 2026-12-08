@@ -1,6 +1,6 @@
 // Caches only the static shell. Pages carry secrets and always come from the network.
-const CACHE = "sequeto-v2";
-const CASCA = ["/offline.html", "/app.css?v=2", "/app.js?v=2", "/icons/icon.svg"];
+const CACHE = "sequeto-v3";
+const CASCA = ["/offline.html", "/app.css?v=3", "/app.js?v=3", "/icons/icon.svg"];
 
 self.addEventListener("install", (e) => {
     e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CASCA)).then(() => self.skipWaiting()));

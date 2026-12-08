@@ -15,17 +15,16 @@
     <label>WhatsApp <small>(opcional, com DDD)</small>
         <input name="whatsapp" type="tel" inputmode="tel" placeholder="(48) 99999-9999" value="{{ old('whatsapp', (pessoa.whatsapp or '') if pessoa else '') }}">
     </label>
-    <label>Grupo <small>(quem é do mesmo grupo não se tira)</small>
-        <select name="grupo_id">
+    <label for="grupo">Grupo <small>(quem é do mesmo grupo não se tira)</small></label>
+    <div class="combo">
+        <select id="grupo" name="grupo_id" data-combo>
             <option value="">Sem grupo</option>
             {% for g in grupos %}
                 <option value="{{ g.id }}" {% if pessoa and pessoa.grupo_id == g.id %}selected{% endif %}>{{ g.nome }}</option>
             {% endfor %}
         </select>
-    </label>
-    <label>Ou crie um grupo novo <small>(ex.: Casa da Marta; vale no lugar da lista acima)</small>
-        <input name="novo_grupo" maxlength="80" autocomplete="off" value="{{ old('novo_grupo', '') }}">
-    </label>
+    </div>
+    <input type="hidden" name="novo_grupo" value="{{ old('novo_grupo', '') }}">
     <label>Ideias de presente <small>(uma por linha; pode colar o link da loja)</small>
         <textarea name="presentes" rows="5">{{ old('presentes', (pessoa.presentes or '') if pessoa else '') }}</textarea>
     </label>
