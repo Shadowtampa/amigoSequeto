@@ -1,0 +1,9 @@
+*
+!Cargo.toml
+!Cargo.lock
+!build.rs
+!src
+!database
+!public
+!resources
+public/storage

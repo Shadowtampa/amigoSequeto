@@ -1,0 +1,19 @@
+{% extends "layouts.app" %}
+{% block conteudo %}
+<a class="voltar" href="{{ '/eventos/' ~ evento.id if evento else '/' }}">← Voltar</a>
+<h1>{{ "Editar evento" if evento else "Novo amigo secreto" }}</h1>
+<form class="cartao" method="POST" action="{{ '/eventos/' ~ evento.id if evento else '/eventos' }}">
+    {{ csrf_field() }}
+    {% if evento %}<input type="hidden" name="_method" value="PUT">{% endif %}
+    <label>Nome do evento
+        <input name="nome" maxlength="100" required placeholder="Natal da Família 2026" value="{{ old('nome', evento.nome if evento else '') }}">
+    </label>
+    <label>Data
+        <input type="date" name="data" required value="{{ old('data', evento.data if evento else '') }}">
+    </label>
+    <label>Preço limite do presente (R$)
+        <input type="number" name="preco_limite" inputmode="numeric" min="1" required value="{{ old('preco_limite', evento.preco_limite if evento else '') }}">
+    </label>
+    <button class="botao">Salvar</button>
+</form>
+{% endblock %}

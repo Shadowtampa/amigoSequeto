@@ -13,5 +13,5 @@ Opções avaliadas: Vercel (Docker em runtime beta + Postgres do Marketplace), L
 
 ## Consequências
 - HTTPS é obrigatório: PWA exige contexto seguro e o link secreto não pode trafegar em claro.
-- Portas 80/443 precisam ser abertas na Security List da Oracle e no iptables (passo do dono).
+- Portas 80/443 precisam estar abertas na Security List da Oracle. Portas publicadas pelo Docker não dependem de regra no iptables.
 - Backup e disponibilidade ficam com o dono.

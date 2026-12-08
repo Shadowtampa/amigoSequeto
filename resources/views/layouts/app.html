@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="robots" content="noindex">
+    <meta name="theme-color" content="#7a1021">
+    <title>{% block titulo %}Amigo Sequeto 🎁{% endblock %}</title>
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/icons/icon-180.png">
+    <link rel="stylesheet" href="/app.css?v=1">
+    <script src="/app.js?v=1" defer></script>
+</head>
+<body>
+    <div class="neve" aria-hidden="true"></div>
+    <main>
+        {% if session("status") %}<p class="aviso ok" role="status">{{ session("status") }}</p>{% endif %}
+        {% if session("erro") %}<p class="aviso erro" role="alert">{{ session("erro") }}</p>{% endif %}
+        {% if errors %}
+            <div class="aviso erro" role="alert">
+                {% for campo, mensagens in errors|items %}{% for mensagem in mensagens %}<div>{{ mensagem }}</div>{% endfor %}{% endfor %}
+            </div>
+        {% endif %}
+        {% block conteudo %}{% endblock %}
+    </main>
+</body>
+</html>

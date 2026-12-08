@@ -1,0 +1,5 @@
+# Só para testar na própria máquina: publica a porta 8090.
+services:
+  app:
+    ports:
+      - "8090:8000"

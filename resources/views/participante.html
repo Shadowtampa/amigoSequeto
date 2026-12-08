@@ -1,0 +1,30 @@
+{% extends "layouts.app" %}
+{% block conteudo %}
+<h1>Oi, {{ eu }}! 🎄</h1>
+
+<section id="caixa" class="centro" data-token="{{ token }}">
+    <p>Seu amigo secreto está aqui dentro. Ninguém olhando? 🤫</p>
+    <div class="presente" aria-hidden="true">🎁</div>
+    <form id="revelar" method="POST" action="/s/{{ token }}/aberto">
+        {{ csrf_field() }}
+        <button class="botao">Revelar meu amigo secreto</button>
+    </form>
+</section>
+
+<section id="amigo" class="cartao centro" hidden>
+    <p>Você tirou…</p>
+    {% if amigo.foto %}<img class="retrato enorme" src="{{ amigo.foto }}" alt="Foto de {{ amigo.nome }}">{% else %}<span class="retrato enorme">{{ amigo.iniciais }}</span>{% endif %}
+    <h2 class="nome">{{ amigo.nome }}</h2>
+    {% if amigo.presentes %}
+        <h3>💡 Ideias de presente</h3>
+        <ul class="presentes">
+            {% for item in amigo.presentes %}
+                <li>{{ item.texto }}{% if item.link %} · <a href="{{ item.link }}" target="_blank" rel="noopener noreferrer">ver na loja</a>{% endif %}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+</section>
+
+<footer>{{ evento.nome }} · {{ evento.data }} · até R$ {{ evento.preco }}</footer>
+<noscript><style>#amigo[hidden]{display:block}#caixa{display:none}</style></noscript>
+{% endblock %}

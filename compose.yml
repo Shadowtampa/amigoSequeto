@@ -1,0 +1,43 @@
+# App + Postgres. O HTTPS vem do Caddy compartilhado (deploy/infra), pela rede "web".
+name: amigosequeto
+
+services:
+  app:
+    image: amigosequeto:latest
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - fotos:/app/storage/app/public
+    networks:
+      default:
+      web:
+        aliases: [amigosequeto]
+    mem_limit: 400m
+
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: sequeto
+      POSTGRES_DB: sequeto
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env}
+    command: ["postgres", "-c", "shared_buffers=32MB", "-c", "max_connections=20"]
+    volumes:
+      - banco:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sequeto -d sequeto"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  banco:
+  fotos:
+
+networks:
+  web:
+    external: true

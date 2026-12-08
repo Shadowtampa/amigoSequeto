@@ -1,0 +1,15 @@
+{% extends "layouts.app" %}
+{% block conteudo %}
+<a class="voltar" href="/">← Voltar</a>
+<h1>Entrar</h1>
+<form class="cartao" method="POST" action="/entrar">
+    {{ csrf_field() }}
+    <label>Usuário
+        <input name="usuario" value="{{ old('usuario', '') }}" autocomplete="username" autocapitalize="none" required>
+    </label>
+    <label>Senha
+        <input type="password" name="senha" autocomplete="current-password" required>
+    </label>
+    <button class="botao">Entrar</button>
+</form>
+{% endblock %}

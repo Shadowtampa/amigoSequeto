@@ -6,11 +6,7 @@
 # Rust
 /target/
 
-# Node (assets)
-node_modules/
-
-# Dados locais
-/storage/
+# Dados locais (storage/ tem os próprios .gitignore)
 *.sqlite
 *.db
 

@@ -1,0 +1,23 @@
+{% extends "layouts.app" %}
+{% block conteudo %}
+<a class="voltar" href="/">← Início</a>
+<h1>Grupos</h1>
+<p>Famílias ou casais: quem está no mesmo grupo <strong>não se tira</strong>.</p>
+<form class="cartao" method="POST" action="/grupos">
+    {{ csrf_field() }}
+    <label>Nome do grupo
+        <input name="nome" maxlength="80" required placeholder="Ex.: Casa da Marta">
+    </label>
+    <button class="botao">Criar grupo</button>
+</form>
+{% for g in grupos %}
+    <div class="cartao linha">
+        <span class="cresce"><strong>{{ g.nome }}</strong><small>{{ g.membros or "Ninguém ainda: escolha o grupo no cadastro da pessoa." }}</small></span>
+        <form method="POST" action="/grupos/{{ g.id }}" data-confirma="Excluir o grupo? As pessoas continuam cadastradas.">
+            {{ csrf_field() }}
+            <input type="hidden" name="_method" value="DELETE">
+            <button class="discreto perigo">Excluir</button>
+        </form>
+    </div>
+{% endfor %}
+{% endblock %}

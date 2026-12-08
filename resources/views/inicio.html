@@ -1,0 +1,45 @@
+{% extends "layouts.app" %}
+{% block conteudo %}
+<header class="capa{% if not foto_familia %} sem-foto{% endif %}">
+    {% if foto_familia %}<img src="{{ foto_familia }}" alt="Foto da família">{% endif %}
+    <div class="capa-titulo">
+        <h1>Amigo Sequeto</h1>
+        <p>🎄 o amigo secreto da família 🎄</p>
+    </div>
+</header>
+
+{% if logado %}
+    <a class="botao" href="/eventos/novo">➕ Novo amigo secreto</a>
+    <div class="duas">
+        <a class="botao verde" href="/pessoas">👨‍👩‍👧 Pessoas</a>
+        <a class="botao verde" href="/grupos">💞 Grupos</a>
+    </div>
+
+    <h2>Seus eventos</h2>
+    {% for evento in eventos %}
+        <a class="cartao linha" href="/eventos/{{ evento.id }}">
+            <span class="cresce"><strong>{{ evento.nome }}</strong><small>📅 {{ evento.data }}</small></span>
+            <span class="selo">{{ "Sorteado" if evento.sorteado else "Aberto" }}</span>
+        </a>
+    {% else %}
+        <p class="cartao">Nenhum evento ainda. Cadastre as pessoas e crie o primeiro! 🎁</p>
+    {% endfor %}
+
+    <details class="cartao">
+        <summary>🖼️ Trocar a foto da família</summary>
+        <form method="POST" action="/foto-familia" enctype="multipart/form-data">
+            {{ csrf_field() }}
+            <input type="file" name="foto" accept="image/*" required>
+            <button class="botao">Enviar foto</button>
+        </form>
+    </details>
+
+    <form method="POST" action="/sair">
+        {{ csrf_field() }}
+        <button class="discreto">Sair</button>
+    </form>
+{% else %}
+    <p class="cartao centro">Recebeu um link no WhatsApp? É só tocar nele para ver quem você tirou. 🤫</p>
+    <p class="centro"><a class="discreto" href="/entrar">Sou o organizador</a></p>
+{% endif %}
+{% endblock %}

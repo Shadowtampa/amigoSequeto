@@ -1,0 +1,39 @@
+{% extends "layouts.app" %}
+{% block conteudo %}
+<a class="voltar" href="/pessoas">← Pessoas</a>
+<h1>{{ pessoa.nome if pessoa else "Nova pessoa" }}</h1>
+<form class="cartao" method="POST" enctype="multipart/form-data" action="{{ '/pessoas/' ~ pessoa.id if pessoa else '/pessoas' }}">
+    {{ csrf_field() }}
+    {% if pessoa %}<input type="hidden" name="_method" value="PUT">{% endif %}
+    {% if foto %}<img class="retrato grande" src="{{ foto }}" alt="">{% endif %}
+    <label>Nome
+        <input name="nome" maxlength="80" required value="{{ old('nome', pessoa.nome if pessoa else '') }}">
+    </label>
+    <label>Foto
+        <input type="file" name="foto" accept="image/*">
+    </label>
+    <label>WhatsApp <small>(opcional, com DDD)</small>
+        <input name="whatsapp" type="tel" inputmode="tel" placeholder="(48) 99999-9999" value="{{ old('whatsapp', (pessoa.whatsapp or '') if pessoa else '') }}">
+    </label>
+    <label>Grupo <small>(quem é do mesmo grupo não se tira)</small>
+        <select name="grupo_id">
+            <option value="">Sem grupo</option>
+            {% for g in grupos %}
+                <option value="{{ g.id }}" {% if pessoa and pessoa.grupo_id == g.id %}selected{% endif %}>{{ g.nome }}</option>
+            {% endfor %}
+        </select>
+    </label>
+    <label>Ideias de presente <small>(uma por linha; pode colar o link da loja)</small>
+        <textarea name="presentes" rows="5">{{ old('presentes', (pessoa.presentes or '') if pessoa else '') }}</textarea>
+    </label>
+    <button class="botao">Salvar</button>
+</form>
+
+{% if pessoa %}
+    <form method="POST" action="/pessoas/{{ pessoa.id }}" data-confirma="Excluir esta pessoa?">
+        {{ csrf_field() }}
+        <input type="hidden" name="_method" value="DELETE">
+        <button class="discreto perigo">Excluir pessoa</button>
+    </form>
+{% endif %}
+{% endblock %}

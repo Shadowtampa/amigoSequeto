@@ -1,0 +1,60 @@
+{% extends "layouts.app" %}
+{% block conteudo %}
+<a class="voltar" href="/">← Início</a>
+<h1>{{ evento.nome }}</h1>
+<p>📅 {{ data_br }} · 💰 até R$ {{ evento.preco_limite }} · <a href="/eventos/{{ evento.id }}/editar">editar</a></p>
+
+{% if sorteado %}
+    <h2>Enviar os links</h2>
+    <p>{{ abriram }} de {{ total }} já abriram.</p>
+    {% for p in linhas if p.participa %}
+        <div class="cartao">
+            <div class="linha">
+                {% if p.foto %}<img class="retrato" src="{{ p.foto }}" alt="">{% else %}<span class="retrato">{{ p.iniciais }}</span>{% endif %}
+                <span class="cresce"><strong>{{ p.nome }}</strong><small>{{ "✅ já abriu" if p.abriu else "⏳ ainda não abriu" }}</small></span>
+            </div>
+            <div class="duas">
+                {% if p.whatsapp %}<a class="botao zap" href="{{ p.whatsapp }}" target="_blank" rel="noopener noreferrer">Enviar no WhatsApp</a>{% endif %}
+                <button type="button" class="botao verde" data-copiar="{{ p.mensagem }}">Copiar mensagem</button>
+            </div>
+        </div>
+    {% endfor %}
+
+    <form method="POST" action="/eventos/{{ evento.id }}/sorteio" data-confirma="Excluir o sorteio? Todos os links enviados param de funcionar.">
+        {{ csrf_field() }}
+        <input type="hidden" name="_method" value="DELETE">
+        <button class="discreto perigo">Excluir sorteio</button>
+    </form>
+{% endif %}
+
+<details class="cartao" {% if not sorteado %}open{% endif %}>
+    <summary>👨‍👩‍👧 Participantes ({{ total }})</summary>
+    <form method="POST" action="/eventos/{{ evento.id }}/participantes" {% if sorteado %}data-confirma="Mudar a lista desfaz o sorteio e os links enviados param de funcionar. Continuar?"{% endif %}>
+        {{ csrf_field() }}
+        <input type="hidden" name="_method" value="PUT">
+        {% for p in linhas %}
+            <label class="escolha">
+                <input type="checkbox" name="pessoas[]" value="{{ p.id }}" {% if p.participa %}checked{% endif %}>
+                {{ p.nome }}
+            </label>
+        {% else %}
+            <p><a href="/pessoas/nova">Cadastre as pessoas</a> primeiro.</p>
+        {% endfor %}
+        <button class="botao verde">Salvar participantes</button>
+    </form>
+</details>
+
+{% if not sorteado %}
+    <form method="POST" action="/eventos/{{ evento.id }}/sorteio">
+        {{ csrf_field() }}
+        <button class="botao" {% if total < 3 %}disabled{% endif %}>🎲 Sortear</button>
+    </form>
+    {% if total < 3 %}<p class="centro"><small>Salve pelo menos 3 participantes para sortear.</small></p>{% endif %}
+{% endif %}
+
+<form method="POST" action="/eventos/{{ evento.id }}" data-confirma="Excluir o evento inteiro?">
+    {{ csrf_field() }}
+    <input type="hidden" name="_method" value="DELETE">
+    <button class="discreto perigo">Excluir evento</button>
+</form>
+{% endblock %}

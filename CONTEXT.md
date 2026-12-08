@@ -11,7 +11,7 @@ O nome é escrito errado de propósito.
 | **Coordenador** | Único usuário com login (credenciais no `.env`). Cadastra tudo, cria eventos e sorteia. Também é uma Pessoa e participa do sorteio como qualquer outra. |
 | **Pessoa** | Cadastro global, reaproveitado entre eventos: nome, foto, WhatsApp (opcional), grupo (opcional) e lista de presentes. |
 | **Grupo** | Núcleo familiar ou casal. Pessoas do mesmo grupo nunca se tiram. Global. |
-| **Lista de presentes** | Sugestões de presente que pertencem à Pessoa (não ao evento). Cada item: texto e link opcional. Só o Coordenador edita. |
+| **Lista de presentes** | Sugestões de presente que pertencem à Pessoa (não ao evento). Uma por linha, com link opcional. Só o Coordenador edita. |
 | **Evento** | Um amigo secreto: nome, data, preço limite e participantes (Pessoas escolhidas). |
 | **Sorteio** | Resultado de um evento: um ciclo único que passa por todos os participantes. |
 | **Link secreto** | URL individual com token longo e aleatório. Quem tem o link é a pessoa. Única forma de o participante entrar. |
